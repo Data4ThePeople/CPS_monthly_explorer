@@ -50,6 +50,8 @@ margin-right:5px;vertical-align:middle;border-radius:2px}
 .lg-raw::before{background:var(--teal);opacity:.35}
 .lg-ma::before{background:var(--teal)}
 .lg-sa::before{background:var(--teal)}
+.gapnote{font-size:12px;color:#5b6763;font-style:italic;margin:4px 2px 0}
+.gapnote.hidden{display:none}
 .footer{margin-top:12px;font-size:12px;color:#5b6763;display:flex;
 flex-wrap:wrap;gap:8px 16px;align-items:center}
 .chip{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -90,6 +92,8 @@ padding:1px 7px;font-size:11px;font-weight:700}
 <div class="chartbox"><svg id="chart" role="img"
  aria-label="Time series chart"></svg><div class="tip" id="tip"></div></div>
 <div class="legend" id="legend"></div>
+<div class="gapnote hidden" id="gapnote">BLS did not publish October 2025, so the
+12-month average has no value for October 2025 through September 2026.</div>
 <div class="footer">
  <span>Series&nbsp;<span class="chip" id="sid"></span></span>
  <span class="badge" id="seas"></span>
@@ -163,6 +167,10 @@ function draw(){
  $("legend").innerHTML=e.s==="S"
   ?'<span class="lg-sa">Seasonally adjusted monthly value</span>'
   :'<span class="lg-raw">Monthly (NSA)</span><span class="lg-ma">12-month moving average</span>';
+ // The Oct-2025 hole leaves a 12-month break in the average; say why.
+ const gi=(2025-e.y0)*12+(10-e.m0);
+ $("gapnote").classList.toggle("hidden",
+  !(e.s==="U"&&gi>=0&&gi<n&&e.v[gi]==null));
  // --- geometry (mobile: taller aspect ratio so a narrow chart isn't squashed) ---
  const W=svg.parentNode.clientWidth-16;
  const mob=W<500;
